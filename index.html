@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>skillrank — the quality layer for AI agent skills</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0e; --bg2:#101017; --panel:#13131c; --line:rgba(255,255,255,.08);
+    --line2:rgba(255,255,255,.14); --ink:#ECECF1; --mut:#9A9AA8; --dim:#6b6b78;
+    --p:#7C3AED; --p2:#A78BFA; --p3:#5B21B6;
+    --green:#5DCAA5; --amber:#EF9F27; --red:#E24B4A;
+    --mono:'JetBrains Mono',ui-monospace,monospace; --sans:'Sora',system-ui,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--ink); font-family:var(--sans);
+    line-height:1.6; -webkit-font-smoothing:antialiased; overflow-x:hidden;
+    background-image:
+      radial-gradient(900px 500px at 78% -8%, rgba(124,58,237,.18), transparent 60%),
+      linear-gradient(transparent 0,transparent calc(100% - 1px),var(--line) 100%),
+      linear-gradient(90deg,transparent 0,transparent calc(100% - 1px),var(--line) 100%);
+    background-size:auto, 100% 64px, 64px 100%;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  .mono{font-family:var(--mono)}
+  .accent{color:var(--p2)}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:30;backdrop-filter:blur(10px);
+    background:rgba(10,10,14,.72);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px}
+  .glyph{width:30px;height:30px;border-radius:8px;background:var(--p);
+    display:grid;place-items:center;flex:none}
+  .brand b{font-weight:700}.brand .r{color:var(--p2)}
+  .navlinks{display:flex;align-items:center;gap:26px;font-size:14px;color:var(--mut)}
+  .navlinks a:hover{color:var(--ink)}
+  .btn{font-family:var(--sans);font-size:14px;font-weight:500;border-radius:9px;
+    padding:9px 16px;cursor:pointer;border:1px solid var(--line2);background:transparent;
+    color:var(--ink);transition:.18s}
+  .btn:hover{border-color:var(--p2);transform:translateY(-1px)}
+  .btn.solid{background:var(--p);border-color:var(--p);color:#fff}
+  .btn.solid:hover{background:#6d28d9;box-shadow:0 8px 30px -8px rgba(124,58,237,.6)}
+  @media(max-width:720px){.navlinks .hidem{display:none}}
+
+  /* hero */
+  header{padding:96px 0 64px;position:relative}
+  .tag{display:inline-flex;gap:8px;align-items:center;font-family:var(--mono);
+    font-size:12.5px;color:var(--p2);border:1px solid var(--line2);
+    background:var(--panel);border-radius:999px;padding:6px 14px;margin-bottom:26px}
+  .tag .dot{width:6px;height:6px;border-radius:50%;background:var(--green);
+    box-shadow:0 0 0 4px rgba(93,202,165,.18)}
+  h1{font-size:clamp(38px,6vw,64px);line-height:1.04;font-weight:600;letter-spacing:-.02em;
+    max-width:14ch}
+  h1 .hl{color:var(--p2)}
+  .sub{color:var(--mut);font-size:clamp(16px,2vw,20px);margin-top:22px;max-width:48ch;font-weight:300}
+  .cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px;align-items:center}
+  .install{display:inline-flex;align-items:center;gap:14px;font-family:var(--mono);
+    font-size:14.5px;background:var(--bg2);border:1px solid var(--line2);border-radius:11px;
+    padding:13px 16px}
+  .install .pr{color:var(--p2)}
+  .install .cp{border:none;background:transparent;color:var(--dim);cursor:pointer;
+    font-family:var(--mono);font-size:12px;transition:.15s}
+  .install .cp:hover{color:var(--p2)}
+  .agents{margin-top:46px;color:var(--dim);font-size:13px;font-family:var(--mono)}
+  .agents b{color:var(--mut);font-weight:400}
+
+  /* terminal */
+  .term{margin-top:54px;border:1px solid var(--line2);border-radius:14px;overflow:hidden;
+    background:linear-gradient(180deg,#0e0e16,#0b0b12);
+    box-shadow:0 40px 120px -40px rgba(124,58,237,.4),0 2px 0 rgba(255,255,255,.03) inset}
+  .term .bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);
+    background:rgba(255,255,255,.02)}
+  .term .bar i{width:11px;height:11px;border-radius:50%;background:#2a2a36;display:block}
+  .term .bar .ttl{margin-left:10px;font-family:var(--mono);font-size:12px;color:var(--dim)}
+  .term pre{font-family:var(--mono);font-size:13.5px;line-height:1.9;padding:20px 22px;
+    overflow-x:auto;color:#c7c7d2}
+  .term .pr{color:var(--p2)}
+  .term .hd{color:var(--dim)}
+  .term .ln{color:#2c2c38}
+  .s-green{color:var(--green)} .s-amber{color:var(--amber)} .s-red{color:var(--red)}
+  .meta{color:var(--dim)}
+
+  /* sections */
+  section{padding:74px 0}
+  .eyebrow{font-family:var(--mono);font-size:12.5px;color:var(--p2);letter-spacing:.04em;margin-bottom:14px}
+  h2{font-size:clamp(26px,3.6vw,38px);font-weight:600;letter-spacing:-.015em;line-height:1.1}
+  .lead{color:var(--mut);margin-top:14px;max-width:54ch;font-weight:300;font-size:17px}
+
+  .pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:42px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 24px;
+    transition:.2s;position:relative;overflow:hidden}
+  .card:hover{border-color:var(--line2);transform:translateY(-3px)}
+  .card .k{font-family:var(--mono);font-size:12px;color:var(--p2);margin-bottom:16px}
+  .card h3{font-size:20px;font-weight:600;margin-bottom:8px}
+  .card p{color:var(--mut);font-size:15px;font-weight:300}
+  .card .cmd{margin-top:18px;font-family:var(--mono);font-size:12.5px;color:#b9b9c6;
+    background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .card .cmd .pr{color:var(--dim)}
+
+  .rows{margin-top:38px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .row{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;
+    padding:20px 24px;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .row .prob{color:var(--ink);font-size:15.5px}
+  .row .sol{font-family:var(--mono);font-size:13px;color:var(--p2);white-space:nowrap}
+  @media(max-width:600px){.row{grid-template-columns:1fr}.row .sol{white-space:normal}}
+
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:36px}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .step .n{font-family:var(--mono);font-size:12px;color:var(--p2);margin-bottom:10px}
+  .step p{font-size:14px;color:var(--mut);font-weight:300}
+
+  .strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    padding:30px 0;text-align:center}
+  .strip .lbl{font-family:var(--mono);font-size:12px;color:var(--dim);margin-bottom:18px}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .chip{font-family:var(--mono);font-size:13px;color:var(--mut);border:1px solid var(--line);
+    border-radius:999px;padding:7px 15px}
+
+  .final{text-align:center;padding:96px 0}
+  .final h2{margin:0 auto}
+  .final .cta{justify-content:center}
+
+  footer{border-top:1px solid var(--line);padding:34px 0;color:var(--dim);font-size:13px}
+  .foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+  .foot a{color:var(--mut)}.foot a:hover{color:var(--ink)}
+  .foot .fl{display:flex;gap:22px;font-family:var(--mono);font-size:12.5px}
+
+  .rise{opacity:0;transform:translateY(16px);animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}
+  @keyframes rise{to{opacity:1;transform:none}}
+  .d1{animation-delay:.05s}.d2{animation-delay:.15s}.d3{animation-delay:.25s}
+  .d4{animation-delay:.35s}.d5{animation-delay:.5s}
+
+  .scrolldown{display:block;width:max-content;margin:52px auto 0;color:var(--p2);
+    border:1px solid var(--line2);border-radius:50%;padding:9px;line-height:0;
+    animation:appear .6s ease .6s both, bob 1.7s ease-in-out 1.2s infinite;transition:border-color .2s,color .2s}
+  .scrolldown:hover{color:#fff;border-color:var(--p2);box-shadow:0 0 0 4px rgba(124,58,237,.18)}
+  @keyframes appear{from{opacity:0}to{opacity:1}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+  @media(prefers-reduced-motion:reduce){.scrolldown{animation:appear .4s ease both}}
+
+  #cursor-arrow{position:fixed;top:0;left:0;width:30px;height:30px;pointer-events:none;
+    z-index:9999;color:var(--p2);opacity:0;transition:opacity .25s ease;will-change:transform;
+    filter:drop-shadow(0 0 6px rgba(124,58,237,.55))}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap nav">
+  <a class="brand" href="#">
+    <span class="glyph" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 32 32" fill="none">
+        <path d="M10 11 L16 16 L10 21" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M17 21 H23" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <span><b>skill</b><span class="r">rank</span></span>
+  </a>
+  <div class="navlinks">
+    <a class="hidem" href="https://docs.skillrank.dev">Docs</a>
+    <a class="hidem" href="https://github.com/darcy2002/SkillStack">GitHub</a>
+    <a class="hidem mono" href="https://www.npmjs.com/package/skillrank">npm</a>
+    <a class="btn solid" href="https://docs.skillrank.dev/quickstart">Get started</a>
+  </div>
+</div></nav>
+
+<header><div class="wrap">
+  <span class="tag rise d1"><span class="dot"></span> works with 50+ coding agents</span>
+  <h1 class="rise d1">The quality layer for <span class="hl">AI agent skills.</span></h1>
+  <p class="sub rise d2">Test, bundle, and sync skills across every coding agent. One CLI to find out which skills actually help — and ship the ones that do.</p>
+  <div class="cta rise d3">
+    <span class="install">
+      <span><span class="pr">$</span> npx skillrank bench</span>
+      <button class="cp" onclick="navigator.clipboard&&navigator.clipboard.writeText('npx skillrank bench');this.textContent='copied';setTimeout(()=>this.textContent='copy',1200)">copy</button>
+    </span>
+    <a class="btn" href="https://docs.skillrank.dev">Read the docs →</a>
+  </div>
+  <div class="agents rise d4"><b>Claude Code · Cursor · Codex · Copilot · Gemini CLI · Windsurf · Kiro · OpenCode · Roo · Amp</b></div>
+
+  <div class="term rise d5">
+    <div class="bar"><i></i><i></i><i></i><span class="ttl">~/my-project — skillrank bench</span></div>
+<pre><span class="pr">$</span> skillrank bench
+
+<span class="hd">Skill                Score    Δ vs raw   Status</span>
+<span class="ln">─────────────────────────────────────────────────</span>
+frontend-design      92/100   <span class="s-green">+41</span>        <span class="s-green">● Strong</span>
+react-best-practices 78/100   <span class="s-green">+22</span>        <span class="s-green">● Good</span>
+api-testing          54/100   <span class="s-amber">+8</span>         <span class="s-amber">● Weak</span>
+old-webpack-config   31/100   <span class="s-red">-2</span>         <span class="s-red">● Broken</span>
+<span class="ln">─────────────────────────────────────────────────</span>
+<span class="meta">Tokens: 48,200  ·  Est. cost: $0.14</span></pre>
+  </div>
+  <a class="scrolldown" href="#more" aria-label="Scroll to learn more">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+</div></header>
+
+<section id="more"><div class="wrap">
+  <div class="eyebrow">// three layers</div>
+  <h2>Everything the open skills ecosystem is missing.</h2>
+  <p class="lead">skillrank sits on top of the open <span class="mono">SKILL.md</span> standard and adds the parts nobody else built.</p>
+  <div class="pillars">
+    <div class="card">
+      <div class="k">[ stacks ]</div>
+      <h3>Bundle &amp; share</h3>
+      <p>Curated packs of skills, installed with a single command instead of eight.</p>
+      <div class="cmd"><span class="pr">$ </span>skillrank install user/stack</div>
+    </div>
+    <div class="card">
+      <div class="k">[ bench ]</div>
+      <h3>Score what works</h3>
+      <p>Automated quality scoring tells you which skills help your agent — and which to delete.</p>
+      <div class="cmd"><span class="pr">$ </span>skillrank bench</div>
+    </div>
+    <div class="card">
+      <div class="k">[ sync ]</div>
+      <h3>Reconcile agents</h3>
+      <p>Find skills that exist in Claude Code but not Cursor, and bring every agent in line.</p>
+      <div class="cmd"><span class="pr">$ </span>skillrank sync</div>
+    </div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="eyebrow">// the problem</div>
+  <h2>Thousands of skills. Zero signal.</h2>
+  <div class="rows">
+    <div class="row"><div class="prob">Installing 8 skills takes 8 separate commands.</div><div class="sol">skillrank install user/stack</div></div>
+    <div class="row"><div class="prob">No way to know if a skill actually helps or quietly hurts.</div><div class="sol">skillrank bench</div></div>
+    <div class="row"><div class="prob">Skills drift out of sync across your coding agents.</div><div class="sol">skillrank sync</div></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="eyebrow">// how bench works</div>
+  <h2>Blind-judged, not vibes.</h2>
+  <div class="steps">
+    <div class="step"><div class="n">01</div><p>Scan every installed SKILL.md across your agents.</p></div>
+    <div class="step"><div class="n">02</div><p>Generate realistic test prompts per skill.</p></div>
+    <div class="step"><div class="n">03</div><p>Run each prompt twice — with the skill, and without.</p></div>
+    <div class="step"><div class="n">04</div><p>A blind judge scores both outputs 0–100.</p></div>
+    <div class="step"><div class="n">05</div><p>Report the delta. Positive helps, negative hurts.</p></div>
+  </div>
+</div></section>
+
+<div class="strip"><div class="wrap">
+  <div class="lbl">// built on the open standard</div>
+  <div class="chips">
+    <span class="chip">SKILL.md standard</span>
+    <span class="chip">npx skills (Vercel)</span>
+    <span class="chip">Node.js 20+</span>
+    <span class="chip">MIT licensed</span>
+  </div>
+</div></div>
+
+<section class="final"><div class="wrap">
+  <h2>Stop guessing which skills work.</h2>
+  <p class="lead" style="margin:14px auto 0">Run your first benchmark in under a minute.</p>
+  <div class="cta">
+    <span class="install">
+      <span><span class="pr">$</span> npm install -g skillrank</span>
+      <button class="cp" onclick="navigator.clipboard&&navigator.clipboard.writeText('npm install -g skillrank');this.textContent='copied';setTimeout(()=>this.textContent='copy',1200)">copy</button>
+    </span>
+    <a class="btn solid" href="https://docs.skillrank.dev/quickstart">Get started →</a>
+  </div>
+</div></section>
+
+<footer><div class="wrap foot">
+  <span class="mono">skillrank · MIT © darcy2002</span>
+  <div class="fl">
+    <a href="https://docs.skillrank.dev">docs</a>
+    <a href="https://github.com/darcy2002/SkillStack">github</a>
+    <a href="https://www.npmjs.com/package/skillrank">npm</a>
+  </div>
+</div></footer>
+
+<div id="cursor-arrow" aria-hidden="true">
+  <svg width="30" height="30" viewBox="0 0 28 24" fill="none">
+    <path d="M13 7 L23.5 12 L13 17 Z" fill="#A78BFA" opacity="0.92"/>
+    <circle cx="9.5" cy="12" r="7.5" fill="rgba(124,58,237,0.32)" stroke="#A78BFA" stroke-width="1.6"/>
+  </svg>
+</div>
+<script>
+(function(){
+  var reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var coarse=window.matchMedia('(pointer:coarse)').matches;
+  if(reduce||coarse)return;
+  var el=document.getElementById('cursor-arrow');
+  var x=innerWidth/2,y=innerHeight/2,tx=x,ty=y,ang=0,lx=x,ly=y;
+  addEventListener('mousemove',function(e){tx=e.clientX;ty=e.clientY;el.style.opacity='1';},{passive:true});
+  addEventListener('mouseleave',function(){el.style.opacity='0';});
+  (function tick(){
+    x+=(tx-x)*0.18; y+=(ty-y)*0.18;
+    var dx=x-lx, dy=y-ly;
+    if(dx*dx+dy*dy>0.25) ang=Math.atan2(dy,dx)*180/Math.PI;
+    lx=x; ly=y;
+    el.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%) rotate('+ang+'deg)';
+    requestAnimationFrame(tick);
+  })();
+})();
+</script>
+</body>
+</html>
